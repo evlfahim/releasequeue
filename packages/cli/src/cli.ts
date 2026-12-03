@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { simpleGit } from 'simple-git';
 import {
   CORE_VERSION,
   generateShipNote,
@@ -93,7 +94,38 @@ function printNote(note: GeneratedShipNote): void {
   console.log(note.nextAction);
 }
 
+class CliError extends Error {}
+
+async function assertRepo(repo: string): Promise<void> {
+  try { await access(repo); } catch {
+    throw new CliError(`Repository not found: ${repo}`);
+  }
+  try {
+    await simpleGit({ baseDir: repo }).revparse(['--is-inside-work-tree']);
+  } catch {
+    throw new CliError(`Not a git repository: ${repo}`);
+  }
+}
+
+async function assertRange(repo: string, range: string): Promise<void> {
+  try {
+    const g = simpleGit({ baseDir: repo });
+    const parts = range.split('..');
+    await g.revparse(['--verify', parts[0].trim()]);
+    if (parts.length === 2) await g.revparse(['--verify', parts[1].trim()]);
+  } catch {
+    throw new CliError(`Invalid git range: "${range}". Check the range (e.g. HEAD~10..HEAD) and that the refs exist.`);
+  }
+}
+
 async function runShip(opts: ShipOptions): Promise<void> {
+  await assertRepo(opts.repo);
+  await assertRange(opts.repo, opts.range);
+  if (opts.tests) {
+    try { await access(opts.tests); } catch {
+      throw new CliError(`Test results file not found: ${opts.tests}`);
+    }
+  }
   const [commits, previousTag, branch] = await Promise.all([
     listCommits(opts.repo, opts.range),
     getPreviousTag(opts.repo),
@@ -103,7 +135,11 @@ async function runShip(opts: ShipOptions): Promise<void> {
   let testResults = null;
   if (opts.tests) {
     const raw = await readFile(opts.tests, 'utf8');
-    testResults = parseTestResults(raw);
+    try {
+      testResults = parseTestResults(raw);
+    } catch (e) {
+      throw new CliError(`Could not parse test results file ${opts.tests}: ${e instanceof Error ? e.message : String(e)}`);
+    }
   }
 
   const screenshotDiff = await diffScreenshotDirs(
@@ -136,8 +172,16 @@ async function runShip(opts: ShipOptions): Promise<void> {
 }
 
 async function runExport(opts: ExportOptions): Promise<void> {
+  try { await access(opts.note); } catch {
+    throw new CliError(`Note file not found: ${opts.note}. Run 'release-queue ship' first or pass --note.`);
+  }
   const raw = await readFile(opts.note, 'utf8');
-  const note = JSON.parse(raw) as GeneratedShipNote;
+  let note: GeneratedShipNote;
+  try {
+    note = JSON.parse(raw) as GeneratedShipNote;
+  } catch {
+    throw new CliError(`Note file ${opts.note} is not valid JSON.`);
+  }
   await mkdir(opts.outDir, { recursive: true });
   if (opts.format === 'md' || opts.format === 'both') {
     const mdPath = join(opts.outDir, 'ship-note.md');

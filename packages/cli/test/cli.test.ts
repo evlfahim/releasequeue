@@ -66,3 +66,32 @@ test('cli export writes md/html from ship-note.json', async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('cli ship reports friendly errors', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'rq-err-'));
+  try {
+    await run('git', ['init', '-q'], { cwd: dir });
+    await run('git', ['config', 'user.email', 't@t.t'], { cwd: dir });
+    await run('git', ['config', 'user.name', 't'], { cwd: dir });
+    await run('git', ['commit', '-q', '--allow-empty', '-m', 'chore: init'], { cwd: dir });
+    await run('git', ['commit', '-q', '--allow-empty', '-m', 'feat: second'], { cwd: dir });
+    await assert.rejects(
+      run('node', ['--experimental-strip-types', CLI, 'ship', '--repo', join(dir, 'nope')]),
+      (e: any) => { assert.match(e.stderr, /Repository not found/); return true; },
+    );
+    await assert.rejects(
+      run('node', ['--experimental-strip-types', CLI, 'ship', '--repo', dir, '--range', 'bogus']),
+      (e: any) => { assert.match(e.stderr, /Invalid git range/); return true; },
+    );
+    await assert.rejects(
+      run('node', ['--experimental-strip-types', CLI, 'ship', '--repo', dir, '--range', 'HEAD~1..HEAD', '--tests', join(dir, 'nope.json')]),
+      (e: any) => { assert.match(e.stderr, /Test results file not found/); return true; },
+    );
+    await assert.rejects(
+      run('node', ['--experimental-strip-types', CLI, 'export', '--note', join(dir, 'nope.json')]),
+      (e: any) => { assert.match(e.stderr, /Note file not found/); return true; },
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

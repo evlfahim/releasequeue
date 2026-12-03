@@ -13,7 +13,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@releasequeue/core": "0.1.0"
+    "@releasequeue/core": "0.1.0",
+    "simple-git": "^3.27.0"
   },
   "devDependencies": {
     "typescript": "^5.6.0"
