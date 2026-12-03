@@ -59,3 +59,5 @@ export function extractPrNumber(message: string): number | null {
   return m ? parseInt(m[1], 10) : null;
 }
 
+
+export * from './test-results.js';
