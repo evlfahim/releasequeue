@@ -39,3 +39,31 @@ test('cli ship prints note and writes files', async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('cli export writes md/html from ship-note.json', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'rq-export-'));
+  try {
+    const note = {
+      summary: '1 commit.',
+      changes: ['[feat] x'],
+      risks: ['none'],
+      rollback: 'Roll back.',
+      nextAction: 'Ship it.',
+      impactGroups: [{ impact: 'feature', label: 'New features', commits: [{ hash: 'a', shortHash: 'a', author: 't', email: 't@t', date: 'd', subject: 'feat: x', body: '', prNumber: null, conventional: { type: 'feat', scope: null, breaking: false, subject: 'x', raw: 'feat: x' }, files: [] }] }],
+      riskScore: 10,
+      riskItems: [],
+      stats: { commits: 1, filesChanged: 0, breaking: 0, prs: [] },
+    };
+    const notePath = join(dir, 'ship-note.json');
+    await writeFile(notePath, JSON.stringify(note));
+    const outDir = join(dir, 'out');
+    const { stdout } = await run('node', ['--experimental-strip-types', CLI, 'export', '--note', notePath, '--out-dir', outDir]);
+    assert.match(stdout, /Wrote/);
+    const md = await readFile(join(outDir, 'ship-note.md'), 'utf8');
+    const html = await readFile(join(outDir, 'ship-note.html'), 'utf8');
+    assert.match(md, /Ship Note/);
+    assert.match(html, /<!doctype html>/i);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

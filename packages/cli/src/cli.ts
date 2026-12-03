@@ -22,16 +22,38 @@ interface ShipOptions {
   noWrite: boolean;
 }
 
-function parseArgs(argv: string[]): { cmd: string; opts: ShipOptions } {
+interface ExportOptions {
+  note: string;
+  format: 'md' | 'html' | 'both';
+  outDir: string;
+}
+
+function parseArgs(argv: string[]): { cmd: string; opts: ShipOptions | ExportOptions } {
+  const rest = [...argv];
+  let cmd = 'help';
+  if (rest.length > 0 && !rest[0].startsWith('-')) cmd = rest.shift()!;
+  if (cmd === 'export') {
+    const opts: ExportOptions = { note: 'ship-note.json', format: 'both', outDir: process.cwd() };
+    for (let i = 0; i < rest.length; i++) {
+      const a = rest[i];
+      const next = () => rest[++i];
+      if (a === '--note') opts.note = resolve(next()!);
+      else if (a === '--format') {
+        const f = next()!;
+        if (f !== 'md' && f !== 'html' && f !== 'both') throw new Error(`Unknown format: ${f}`);
+        opts.format = f;
+      } else if (a === '--out-dir') opts.outDir = resolve(next()!);
+      else if (a === '--help' || a === '-h') cmd = 'help';
+      else throw new Error(`Unknown option: ${a}`);
+    }
+    return { cmd, opts };
+  }
   const opts: ShipOptions = {
     repo: process.cwd(),
     range: 'HEAD~10..HEAD',
     outDir: process.cwd(),
     noWrite: false,
   };
-  let cmd = 'help';
-  const rest = [...argv];
-  if (rest.length > 0 && !rest[0].startsWith('-')) cmd = rest.shift()!;
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     const next = () => rest[++i];
@@ -116,14 +138,37 @@ async function runShip(opts: ShipOptions): Promise<void> {
   }
 }
 
+async function runExport(opts: ExportOptions): Promise<void> {
+  const raw = await readFile(opts.note, 'utf8');
+  const note = JSON.parse(raw) as GeneratedShipNote;
+  await mkdir(opts.outDir, { recursive: true });
+  if (opts.format === 'md' || opts.format === 'both') {
+    const mdPath = join(opts.outDir, 'ship-note.md');
+    await writeFile(mdPath, renderShipNoteMarkdown(note));
+    console.log(`Wrote ${mdPath}`);
+  }
+  if (opts.format === 'html' || opts.format === 'both') {
+    const htmlPath = join(opts.outDir, 'ship-note.html');
+    await writeFile(htmlPath, renderShipNoteHtml(note));
+    console.log(`Wrote ${htmlPath}`);
+  }
+}
+
 async function main(): Promise<void> {
   const { cmd, opts } = parseArgs(process.argv.slice(2));
   if (cmd === 'ship') {
-    await runShip(opts);
+    await runShip(opts as ShipOptions);
+  } else if (cmd === 'export') {
+    await runExport(opts as ExportOptions);
   } else if (cmd === '--version' || cmd === '-v') {
     console.log(CORE_VERSION);
   } else if (cmd === 'help') {
-    console.log(`Usage: release-queue <ship|--version>
+    console.log(`Usage: release-queue <ship|export|--version>
+
+release-queue export [options]
+  --note <file>             Path to ship-note.json (default: ship-note.json)
+  --format <md|html|both>   Export format (default: both)
+  --out-dir <dir>           Output dir (default: cwd)
 
 release-queue ship [options]
   --repo <path>              Repository path (default: cwd)

@@ -41,7 +41,15 @@ release-queue ship
 
 Options: `--repo <path>`, `--range <range>` (default `HEAD~10..HEAD`), `--tests <file>` (JSON or JUnit XML), `--screenshots-before <dir>`, `--screenshots-after <dir>`, `--out-dir <dir>`, `--no-write`.
 
-`release-queue ship` prints the note to stdout and writes `ship-note.md` and `ship-note.html` to the out dir (default: cwd).
+`release-queue ship` prints the note to stdout and writes `ship-note.md`, `ship-note.html` and `ship-note.json` to the out dir (default: cwd).
+
+### Export
+
+```sh
+release-queue export --note ship-note.json --format both --out-dir ./dist
+```
+
+`release-queue export` re-renders a previously written `ship-note.json` into markdown and/or HTML (`--format md|html|both`, default `both`). Useful for pasting into releases, PRs or chat without re-running the git scan.
 
 ## Web UI
 
