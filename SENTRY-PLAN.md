@@ -38,3 +38,7 @@ VS Code plugin: keep core logic in a framework-agnostic TypeScript package (pack
 - [x] 9. Add tests for core (git parsing, risk scoring, note generation) and wire `npm test`
 - [x] 10. Add VS Code extension skeleton: activate, import core, render ship note in webview
 - [x] 11. Write README: how to run CLI and web UI, how to build the VS Code plugin, and how the core stays plugin-agnostic
+- [ ] 12. Make CLI and web server default screenshots dirs to <repo>/screenshots/before|after when flags are absent
+- [ ] 13. Unify ship-note.json risks/riskItems into one severity-carrying shape
+- [ ] 14. Add friendly CLI error messages (missing repo, bad range, missing test file) instead of raw Node/git errors
+- [ ] 15. Make web server resolve note-file path relative to repo and handle EADDRINUSE gracefully
