@@ -1,0 +1,30 @@
+{
+  "name": "releasequeue-vscode",
+  "displayName": "ReleaseQueue",
+  "version": "0.1.0",
+  "description": "ReleaseQueue ship note in a VS Code webview panel",
+  "publisher": "releasequeue",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onCommand:releasequeue.showShipNote"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "releasequeue.showShipNote", "title": "ReleaseQueue: Show Ship Note" }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@releasequeue/core": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.6.0"
+  }
+}
