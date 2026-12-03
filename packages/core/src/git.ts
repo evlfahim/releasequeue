@@ -10,7 +10,7 @@ export async function listCommits(repoPath: string, range = 'HEAD~10..HEAD'): Pr
   const parts = range.split('..');
   const log = parts.length === 2
     ? await g.log({ from: parts[0], to: parts[1], maxCount: 200 })
-    : await g.log({ from: range, maxCount: 200 });
+    : await g.log({ from: `${range}~1`, to: range, maxCount: 200 });
   const commits: Commit[] = [];
   for (const entry of log.all) {
     const files = await listChangedFiles(g, entry.hash);

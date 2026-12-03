@@ -53,3 +53,34 @@ test('lists commits in a range with files', async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('getPreviousTag returns null without tags', async () => {
+  const dir = makeRepo();
+  try {
+    const { getPreviousTag } = await import('../src/git.ts');
+    assert.equal(await getPreviousTag(dir), null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('getPreviousTag returns latest tag', async () => {
+  const dir = makeRepo();
+  try {
+    execFileSync('git', ['tag', 'v1.0.0'], { cwd: dir, stdio: 'ignore' });
+    const { getPreviousTag } = await import('../src/git.ts');
+    assert.equal(await getPreviousTag(dir), 'v1.0.0');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('listCommits with single-ref range works', async () => {
+  const dir = makeRepo();
+  try {
+    const commits = await listCommits(dir, 'HEAD');
+    assert.ok(commits.length >= 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

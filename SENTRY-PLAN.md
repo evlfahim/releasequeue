@@ -35,6 +35,6 @@ VS Code plugin: keep core logic in a framework-agnostic TypeScript package (pack
 - [x] 6. Write CLI `release-queue ship` that prints the note and writes ship-note.md/html
 - [x] 7. Build local web UI: single page showing the note, risk badges, rollback and next action; load note from CLI output or regenerate on demand
 - [x] 8. Add export commands: markdown and HTML one-page export
-- [ ] 9. Add tests for core (git parsing, risk scoring, note generation) and wire `npm test`
+- [x] 9. Add tests for core (git parsing, risk scoring, note generation) and wire `npm test`
 - [ ] 10. Add VS Code extension skeleton: activate, import core, render ship note in webview
 - [ ] 11. Write README: how to run CLI and web UI, how to build the VS Code plugin, and how the core stays plugin-agnostic
