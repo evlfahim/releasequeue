@@ -1,9 +1,11 @@
+import type { RiskItem } from './ship-note.js';
+
 export const CORE_VERSION = '0.1.0';
 
 export interface ShipNote {
   summary: string;
   changes: string[];
-  risks: string[];
+  risks: RiskItem[];
   rollback: string;
   nextAction: string;
 }

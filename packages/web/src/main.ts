@@ -16,9 +16,9 @@ function renderNote(note: GeneratedShipNote): string {
   const groups = note.impactGroups.map((g) => `
     <h3>${esc(g.label)}</h3>
     <ul>${g.commits.map((c) => `<li><code>${esc(c.conventional.type)}</code> ${esc(c.conventional.subject)}${c.prNumber ? ` (#${c.prNumber})` : ''}</li>`).join('')}</ul>`).join('');
-  const risks = note.riskItems.length === 0
+  const risks = note.risks.length === 0
     ? '<li>none</li>'
-    : note.riskItems.map((i) => `<li><span class="badge ${i.severity}">${esc(i.severity)}</span>${esc(i.message)}</li>`).join('');
+    : note.risks.map((i) => `<li><span class="badge ${i.severity}">${esc(i.severity)}</span>${esc(i.message)}</li>`).join('');
   return `
     <div class="card">
       <span class="score ${scoreClass(note.riskScore)}">Risk ${note.riskScore}/100</span>

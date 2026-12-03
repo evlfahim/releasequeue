@@ -25,12 +25,11 @@ export interface ShipNoteInput {
 export interface GeneratedShipNote {
   summary: string;
   changes: string[];
-  risks: string[];
+  risks: RiskItem[];
   rollback: string;
   nextAction: string;
   impactGroups: ImpactGroup[];
   riskScore: number;
-  riskItems: RiskItem[];
   stats: {
     commits: number;
     filesChanged: number;
@@ -194,7 +193,7 @@ export function generateShipNote(input: ShipNoteInput): GeneratedShipNote {
   }
   const summary = summaryParts.join(', ') + '.';
 
-  const risks = items.filter((i) => i.severity !== 'low' || i.message.includes('passing')).map((i) => i.message);
+  const risks = items;
   const rollback = draftRollback(input);
   const nextAction = nextShipAction(input, score);
 
@@ -206,7 +205,6 @@ export function generateShipNote(input: ShipNoteInput): GeneratedShipNote {
     nextAction,
     impactGroups,
     riskScore: score,
-    riskItems: items,
     stats: { commits: commits.length, filesChanged: files.size, breaking: breaking.length, prs },
   };
 }

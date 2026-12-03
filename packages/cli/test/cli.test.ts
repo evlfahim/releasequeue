@@ -46,12 +46,11 @@ test('cli export writes md/html from ship-note.json', async () => {
     const note = {
       summary: '1 commit.',
       changes: ['[feat] x'],
-      risks: ['none'],
+      risks: [],
       rollback: 'Roll back.',
       nextAction: 'Ship it.',
       impactGroups: [{ impact: 'feature', label: 'New features', commits: [{ hash: 'a', shortHash: 'a', author: 't', email: 't@t', date: 'd', subject: 'feat: x', body: '', prNumber: null, conventional: { type: 'feat', scope: null, breaking: false, subject: 'x', raw: 'feat: x' }, files: [] }] }],
       riskScore: 10,
-      riskItems: [],
       stats: { commits: 1, filesChanged: 0, breaking: 0, prs: [] },
     };
     const notePath = join(dir, 'ship-note.json');

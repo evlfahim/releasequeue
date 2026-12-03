@@ -23,8 +23,8 @@ export function renderShipNoteMarkdown(note: GeneratedShipNote): string {
   if (note.impactGroups.length === 0) lines.push('- (no commits)');
   lines.push('');
   lines.push('## Risks');
-  if (note.riskItems.length === 0) lines.push('- none');
-  for (const item of note.riskItems) lines.push(`- [${item.severity}] ${item.message}`);
+  if (note.risks.length === 0) lines.push('- none');
+  for (const item of note.risks) lines.push(`- [${item.severity}] ${item.message}`);
   lines.push('');
   lines.push('## Rollback');
   lines.push(note.rollback);
@@ -40,9 +40,9 @@ export function renderShipNoteHtml(note: GeneratedShipNote): string {
   const groups = note.impactGroups.map((g) => `
     <h3>${escapeHtml(g.label)}</h3>
     <ul>${g.commits.map((c) => `<li><code>${escapeHtml(c.conventional.type)}</code> ${escapeHtml(c.conventional.subject)}${c.prNumber ? ` (#${c.prNumber})` : ''}</li>`).join('')}</ul>`).join('');
-  const risks = note.riskItems.length === 0
+  const risks = note.risks.length === 0
     ? '<li>none</li>'
-    : note.riskItems.map((i) => `<li class="risk-${i.severity}">[${escapeHtml(i.severity)}] ${escapeHtml(i.message)}</li>`).join('');
+    : note.risks.map((i) => `<li class="risk-${i.severity}">[${escapeHtml(i.severity)}] ${escapeHtml(i.message)}</li>`).join('');
   return `<!doctype html>
 <html lang="en">
 <head>

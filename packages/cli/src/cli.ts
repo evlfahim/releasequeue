@@ -83,8 +83,8 @@ function printNote(note: GeneratedShipNote): void {
   if (note.impactGroups.length === 0) console.log('(no commits)');
   console.log('');
   console.log('## Risks');
-  if (note.riskItems.length === 0) console.log('- none');
-  for (const i of note.riskItems) console.log(`- [${i.severity}] ${i.message}`);
+  if (note.risks.length === 0) console.log('- none');
+  for (const i of note.risks) console.log(`- [${i.severity}] ${i.message}`);
   console.log('');
   console.log('## Rollback');
   console.log(note.rollback);
