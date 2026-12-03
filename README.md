@@ -63,10 +63,10 @@ Or during development: `npm run dev --workspace @releasequeue/web` (Vite dev ser
 
 The single-page UI shows the one-page ship note (risk badges, changes, rollback, next action) and can:
 
-- **Regenerate on demand** — enter a repo path, range and optional test-results file, then click Regenerate (served by `server.mjs` at `/api/note`).
-- **Load CLI output** — point at a `ship-note.json` written by `release-queue ship` (served at `/api/note-file`).
+- **Regenerate on demand** — enter a repo path, range, optional test-results file and optional screenshot dirs, then click Regenerate (served by `server.mjs` at `/api/note`). Relative paths are resolved against the repo.
+- **Load CLI output** — point at a `ship-note.json` written by `release-queue ship` (served at `/api/note-file`). The path is resolved against the repo path entered in the Repo field (defaults to the server cwd).
 
-The UI auto-loads `ship-note.json` if present.
+The UI auto-loads `ship-note.json` if present. The server exits with a clear message if the port is already in use (set `PORT` to change it).
 
 ## VS Code extension
 

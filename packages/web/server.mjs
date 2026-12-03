@@ -42,10 +42,10 @@ async function handleApiNote(url, res) {
       getCurrentBranch(repo).catch(() => 'unknown'),
     ]);
     let testResults = null;
-    if (tests) testResults = parseTestResults(await readFile(resolve(tests), 'utf8'));
+    if (tests) testResults = parseTestResults(await readFile(resolve(repo, tests), 'utf8'));
     const screenshotDiff = await diffScreenshotDirs(
-      before ? resolve(before) : join(repo, 'screenshots', 'before'),
-      after ? resolve(after) : join(repo, 'screenshots', 'after'),
+      before ? resolve(repo, before) : join(repo, 'screenshots', 'before'),
+      after ? resolve(repo, after) : join(repo, 'screenshots', 'after'),
     );
     const note = generateShipNote({ commits, testResults, screenshotDiff, previousTag, branch, range });
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -59,8 +59,9 @@ async function handleApiNote(url, res) {
 async function handleApiNoteFile(url, res) {
   const path = url.searchParams.get('path');
   if (!path) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'missing path' })); return; }
+  const repo = resolve(url.searchParams.get('repo') || process.cwd());
   try {
-    const raw = await readFile(resolve(path), 'utf8');
+    const raw = await readFile(resolve(repo, path), 'utf8');
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(raw);
   } catch (err) {
@@ -75,6 +76,14 @@ const server = createServer(async (req, res) => {
   if (url.pathname === '/api/note-file') return handleApiNoteFile(url, res);
   if (url.pathname === '/api/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, core: CORE_VERSION })); return; }
   return serveStatic(res, url.pathname);
+});
+
+server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE') {
+    console.error(`ReleaseQueue web UI: port ${PORT} is already in use. Set PORT=<port> to use a different port.`);
+    process.exit(1);
+  }
+  throw err;
 });
 
 server.listen(PORT, () => {

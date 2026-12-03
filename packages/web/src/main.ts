@@ -71,16 +71,23 @@ document.getElementById('regen')!.addEventListener('click', () => {
   const repo = (document.getElementById('repo') as HTMLInputElement).value.trim();
   const range = (document.getElementById('range') as HTMLInputElement).value.trim() || 'HEAD~10..HEAD';
   const tests = (document.getElementById('tests') as HTMLInputElement).value.trim();
+  const before = (document.getElementById('before') as HTMLInputElement).value.trim();
+  const after = (document.getElementById('after') as HTMLInputElement).value.trim();
   const params = new URLSearchParams({ range });
   if (repo) params.set('repo', repo);
   if (tests) params.set('tests', tests);
+  if (before) params.set('screenshots-before', before);
+  if (after) params.set('screenshots-after', after);
   loadNote(`/api/note?${params}`);
 });
 
 document.getElementById('load')!.addEventListener('click', () => {
   const path = (document.getElementById('note-file') as HTMLInputElement).value.trim();
+  const repo = (document.getElementById('repo') as HTMLInputElement).value.trim();
   if (!path) { setStatus('Enter a path to ship-note.json', true); return; }
-  loadNote(`/api/note-file?path=${encodeURIComponent(path)}`);
+  const params = new URLSearchParams({ path });
+  if (repo) params.set('repo', repo);
+  loadNote(`/api/note-file?${params}`);
 });
 
 // Auto-load from CLI output if present
