@@ -1,31 +1,46 @@
 # ReleaseQueue
 
-Local-first release queue: turns commits, PRs, test results and screenshots into a one-page ship note with risks and rollback, ending in the next ship action.
+**Local-first release queue: turns commits, PRs, test results and screenshots into a one-page ship note with risks and rollback — ending in the next ship action.**
 
-Changelogs stop at a list of changes. ReleaseQueue groups changes by user impact, scores risks from changed files / test failures / screenshot diffs, drafts a rollback plan and ends with a concrete next ship action — and it works on any branch/range, no GitHub-only dependency.
+![Desktop view](docs/screenshots/desktop.png)
 
-## Monorepo layout
+![Mobile view](docs/screenshots/mobile.png)
 
-- `packages/core` — framework-agnostic TypeScript core (git reader, test-result parser, screenshot evidence, ship-note generator, renderers). No VS Code / DOM / CLI imports beyond the standard library.
-- `packages/cli` — `release-queue` CLI (`ship`, `export`).
-- `packages/web` — local web UI (Vite + vanilla TS + a tiny static server).
-- `packages/vscode-extension` — VS Code extension skeleton (webview panel, imports core).
+ReleaseQueue reads your git history, test results and screenshot evidence and generates a single-page ship note: a summary, user-visible changes grouped by impact, a risk score, a rollback plan and a concrete next ship action. No paid services, no GitHub-only dependency — it works on any branch/range, fully local.
 
-## Requirements
+## Why it is better than the alternatives
 
-- Node.js >= 22 (for `node --experimental-strip-types`)
-- git (for the git reader)
+| Tool | What it gives you | Where ReleaseQueue wins |
+| --- | --- | --- |
+| Changelogs (conventional-changelog) | Flat list of changes | Groups changes by user impact and flags test/screenshot evidence |
+| release-drafter | Draft notes from PRs | Adds risk assessment and rollback guidance |
+| gren | Tag-based notes | Works on any branch/range, local-first, no GitHub-only dependency |
+| Changelogs in general | Stop at a list of changes | Ends with a concrete next ship action |
 
-## Install / build / test
+## Features
+
+- **Local-first** — reads git log, PR metadata and test results from the repo; no paid services required
+- **One-page ship note** — summary, user-visible changes, risks, rollback plan, next ship action
+- **Risk scoring** — from changed files, test failures and screenshot diffs
+- **Rollback suggestion** — previous tag/commit, feature flags, migration notes
+- **Screenshot evidence** — attach before/after images to the note
+- **CLI + local web UI** — `release-queue ship` and a single-page app sharing one core
+- **Export** — Markdown/HTML for pasting into releases, PRs or chat
+- **VS Code plugin** — same core wrapped as a webview panel
+
+## Install
+
+Requires Node.js >= 22 and git.
 
 ```sh
+git clone <repo-url> && cd releasequeue
 npm install
-npm run build   # builds all workspaces (tsc + vite)
-npm test        # runs node:test suites across all workspaces
-npm run typecheck
+npm run build
 ```
 
-## CLI
+## Run
+
+### CLI
 
 ```sh
 node packages/cli/dist/cli.js ship
@@ -42,7 +57,7 @@ Options:
 - `--out-dir <dir>` — output dir (default: cwd)
 - `--no-write` — print only, do not write files
 
-`release-queue ship` prints the note to stdout and writes `ship-note.md`, `ship-note.html` and `ship-note.json` to the out dir.
+`release-queue ship` prints the note to stdout and writes `ship-note.md`, `ship-note.html` and `ship-note.json`.
 
 ### Export
 
@@ -50,54 +65,49 @@ Options:
 release-queue export --note ship-note.json --format both --out-dir ./dist
 ```
 
-`release-queue export` re-renders a previously written `ship-note.json` into markdown and/or HTML (`--format md|html|both`, default `both`; `--note`, `--out-dir`). Useful for pasting into releases, PRs or chat without re-running the git scan.
+Re-renders a previously written `ship-note.json` into Markdown and/or HTML (`--format md|html|both`).
 
-## Web UI
+### Web UI
 
 ```sh
-npm run build --workspace @releasequeue/web   # build the SPA
-npm run start --workspace @releasequeue/web   # serve on http://localhost:4173
+npm run build --workspace @releasequeue/web
+npm run start --workspace @releasequeue/web   # http://localhost:4173
 ```
 
-Or during development: `npm run dev --workspace @releasequeue/web` (Vite dev server).
+The single-page UI shows the ship note (risk badges, changes, rollback, next action) and can regenerate on demand or load a `ship-note.json` written by the CLI.
 
-The single-page UI shows the one-page ship note (risk badges, changes, rollback, next action) and can:
+## Tests
 
-- **Regenerate on demand** — enter a repo path, range, optional test-results file and optional screenshot dirs, then click Regenerate (served by `server.mjs` at `/api/note`). Relative paths are resolved against the repo.
-- **Load CLI output** — point at a `ship-note.json` written by `release-queue ship` (served at `/api/note-file`). The path is resolved against the repo path entered in the Repo field (defaults to the server cwd).
+```sh
+npm test
+```
 
-The UI auto-loads `ship-note.json` if present. The server exits with a clear message if the port is already in use (set `PORT` to change it).
+Runs `node:test` suites across all workspaces (core: git parsing, risk scoring, note generation, rendering, screenshots, test-results; CLI: ship/export; web: server endpoints; extension: activation/rendering). Tests create temporary files and git repos in the OS temp folder and clean up after themselves.
 
-## VS Code extension
+## VS Code plugin
 
-Build with:
+The extension (`packages/vscode-extension`) activates on the `releasequeue.showShipNote` command (Command Palette → "ReleaseQueue: Show Ship Note") and renders the ship note in a webview panel. It imports `@releasequeue/core` only — no VS Code imports in core.
 
 ```sh
 npm run build --workspace releasequeue-vscode
 ```
 
-The extension activates on the `releasequeue.showShipNote` command (Command Palette → "ReleaseQueue: Show Ship Note") and renders the ship note in a webview panel. It imports `@releasequeue/core` only — no VS Code imports in core.
-
-Configuration (`releasequeue.*`):
-
-- `releasequeue.range` — git range to include (default `HEAD~10..HEAD`)
-- `releasequeue.testsPath` — optional path to a test-results file (JSON or JUnit XML)
-
-The webview shows the rendered note (summary, risk score, changes, risks, rollback, next action) with a Refresh button that re-runs the generator against the current workspace folder.
-
-To package/install locally, run `npx @vscode/vsce package` inside `packages/vscode-extension` (requires the `@vscode/vsce` tool) and install the resulting `.vsix` via "Install from VSIX…" in VS Code.
+To package locally, run `npx @vscode/vsce package` inside `packages/vscode-extension` and install the resulting `.vsix` via "Install from VSIX…" in VS Code.
 
 ## How the core stays plugin-agnostic
 
 `packages/core` is a plain TypeScript library:
 
-- **No VS Code, DOM or CLI imports** — only Node standard library (`node:fs`, `node:path`) plus `simple-git`.
-- **Pure functions + data in/out** — `listCommits`, `parseTestResults`, `diffScreenshotDirs`, `generateShipNote`, `renderShipNoteMarkdown`/`renderShipNoteHtml` take plain inputs and return plain objects/strings.
-- **Subpath exports** — `@releasequeue/core` (note generation, rendering), `@releasequeue/core/git` and `@releasequeue/core/screenshots` let consumers import only what they need.
-- **Dual ESM/CJS** — the package ships ESM with a `require` condition so CommonJS consumers (like the VS Code extension) can `require()` it.
+- **No VS Code, DOM or CLI imports** — only Node standard library plus `simple-git`
+- **Pure functions + data in/out** — `listCommits`, `parseTestResults`, `diffScreenshotDirs`, `generateShipNote`, `renderShipNoteMarkdown`/`renderShipNoteHtml` take plain inputs and return plain objects/strings
+- **Subpath exports** — `@releasequeue/core`, `@releasequeue/core/git` and `@releasequeue/core/screenshots`
+- **Dual ESM/CJS** — ships ESM with a `require` condition for CommonJS consumers
 
-Because of this, the same core powers the CLI, the web UI and the VS Code extension: each is a thin shell that reads config/args, calls core, and renders the result (stdout/files, DOM, webview).
+Because of this, the same core powers the CLI, the web UI and the VS Code extension: each is a thin shell that reads config/args, calls core, and renders the result.
 
-## Testing
+## Monorepo layout
 
-`npm test` runs `node:test` suites in every workspace (core: git parsing, risk scoring, note generation, rendering, screenshots, test-results; CLI: ship/export; web: server endpoints; extension: activation/rendering). Tests create temporary files and git repos in the OS temp folder and clean up after themselves.
+- `packages/core` — framework-agnostic TypeScript core
+- `packages/cli` — `release-queue` CLI (`ship`, `export`)
+- `packages/web` — local web UI (Vite + vanilla TS + a tiny static server)
+- `packages/vscode-extension` — VS Code extension skeleton
