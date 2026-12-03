@@ -109,8 +109,10 @@ async function runShip(opts: ShipOptions): Promise<void> {
     const htmlPath = join(opts.outDir, 'ship-note.html');
     await writeFile(mdPath, renderShipNoteMarkdown(note));
     await writeFile(htmlPath, renderShipNoteHtml(note));
+    await writeFile(join(opts.outDir, 'ship-note.json'), JSON.stringify(note, null, 2));
     console.log(`\nWrote ${mdPath}`);
     console.log(`Wrote ${htmlPath}`);
+    console.log(`Wrote ${join(opts.outDir, 'ship-note.json')}`);
   }
 }
 

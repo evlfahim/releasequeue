@@ -46,8 +46,17 @@ Options: `--repo <path>`, `--range <range>` (default `HEAD~10..HEAD`), `--tests 
 ## Web UI
 
 ```sh
-npm run dev --workspace @releasequeue/web
+npm run build --workspace @releasequeue/web   # build the SPA
+npm run start --workspace @releasequeue/web   # serve on http://localhost:4173
 ```
+
+Or during development: `npm run dev --workspace @releasequeue/web` (Vite dev server).
+
+The UI shows the one-page ship note (risk badges, changes, rollback, next action). It can:
+- **Regenerate on demand** — enter a repo path, range and optional test-results file, then click Regenerate (served by `server.mjs` at `/api/note`).
+- **Load CLI output** — point at a `ship-note.json` written by `release-queue ship` (served at `/api/note-file`).
+
+`release-queue ship` now also writes `ship-note.json` next to the markdown/HTML exports.
 
 ## VS Code extension
 
