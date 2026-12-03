@@ -10,6 +10,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./screenshots": {
+      "types": "./dist/screenshots.d.ts",
+      "import": "./dist/screenshots.js"
+    },
     "./git": {
       "types": "./dist/git.d.ts",
       "import": "./dist/git.js"

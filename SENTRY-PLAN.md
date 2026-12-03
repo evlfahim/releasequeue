@@ -30,7 +30,7 @@ VS Code plugin: keep core logic in a framework-agnostic TypeScript package (pack
 - [x] 1. Scaffold monorepo (packages/core, packages/cli, packages/web, packages/vscode-extension) with npm workspaces and node:test
 - [x] 2. Implement git reader in core: list commits/PRs in a range, parse conventional-commit types and changed files
 - [x] 3. Add test-result parser: ingest CI/test output (JSON or JUnit XML) and summarize pass/fail per area
-- [ ] 4. Add screenshot evidence: scan a screenshots/ dir or PR attachments, compute simple diff flags
+- [x] 4. Add screenshot evidence: scan a screenshots/ dir or PR attachments, compute simple diff flags
 - [ ] 5. Build ship-note generator: group changes by user impact, score risks, draft rollback and next ship action
 - [ ] 6. Write CLI `release-queue ship` that prints the note and writes ship-note.md/html
 - [ ] 7. Build local web UI: single page showing the note, risk badges, rollback and next action; load note from CLI output or regenerate on demand
