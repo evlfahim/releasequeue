@@ -106,13 +106,10 @@ async function runShip(opts: ShipOptions): Promise<void> {
     testResults = parseTestResults(raw);
   }
 
-  let screenshotDiff = null;
-  if (opts.screenshotsBefore || opts.screenshotsAfter) {
-    screenshotDiff = await diffScreenshotDirs(
-      opts.screenshotsBefore ?? join(opts.repo, 'screenshots', 'before'),
-      opts.screenshotsAfter ?? join(opts.repo, 'screenshots', 'after'),
-    );
-  }
+  const screenshotDiff = await diffScreenshotDirs(
+    opts.screenshotsBefore ?? join(opts.repo, 'screenshots', 'before'),
+    opts.screenshotsAfter ?? join(opts.repo, 'screenshots', 'after'),
+  );
 
   const note = generateShipNote({
     commits,
@@ -174,8 +171,8 @@ release-queue ship [options]
   --repo <path>              Repository path (default: cwd)
   --range <range>            Git range (default: HEAD~10..HEAD)
   --tests <file>             Test results file (JSON or JUnit XML)
-  --screenshots-before <dir> Before screenshots dir
-  --screenshots-after <dir>  After screenshots dir
+  --screenshots-before <dir> Before screenshots dir (default: <repo>/screenshots/before)
+  --screenshots-after <dir>  After screenshots dir (default: <repo>/screenshots/after)
   --out-dir <dir>            Output dir for ship-note.md/html (default: cwd)
   --no-write                 Print only, do not write files`);
   } else {

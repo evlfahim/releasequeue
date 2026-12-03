@@ -43,13 +43,10 @@ async function handleApiNote(url, res) {
     ]);
     let testResults = null;
     if (tests) testResults = parseTestResults(await readFile(resolve(tests), 'utf8'));
-    let screenshotDiff = null;
-    if (before || after) {
-      screenshotDiff = await diffScreenshotDirs(
-        before ? resolve(before) : join(repo, 'screenshots', 'before'),
-        after ? resolve(after) : join(repo, 'screenshots', 'after'),
-      );
-    }
+    const screenshotDiff = await diffScreenshotDirs(
+      before ? resolve(before) : join(repo, 'screenshots', 'before'),
+      after ? resolve(after) : join(repo, 'screenshots', 'after'),
+    );
     const note = generateShipNote({ commits, testResults, screenshotDiff, previousTag, branch, range });
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(note));
