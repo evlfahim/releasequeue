@@ -64,3 +64,5 @@ export * from './test-results.js';
 
 
 export * from './ship-note.js';
+
+export * from './render.js';

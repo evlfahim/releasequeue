@@ -39,6 +39,10 @@ node packages/cli/dist/cli.js ship
 release-queue ship
 ```
 
+Options: `--repo <path>`, `--range <range>` (default `HEAD~10..HEAD`), `--tests <file>` (JSON or JUnit XML), `--screenshots-before <dir>`, `--screenshots-after <dir>`, `--out-dir <dir>`, `--no-write`.
+
+`release-queue ship` prints the note to stdout and writes `ship-note.md` and `ship-note.html` to the out dir (default: cwd).
+
 ## Web UI
 
 ```sh

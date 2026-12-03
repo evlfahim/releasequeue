@@ -1,17 +1,143 @@
 #!/usr/bin/env node
-import { CORE_VERSION, createEmptyShipNote } from '@releasequeue/core';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import {
+  CORE_VERSION,
+  generateShipNote,
+  parseTestResults,
+  renderShipNoteMarkdown,
+  renderShipNoteHtml,
+  type GeneratedShipNote,
+} from '@releasequeue/core';
+import { listCommits, getPreviousTag, getCurrentBranch } from '@releasequeue/core/git';
+import { diffScreenshotDirs } from '@releasequeue/core/screenshots';
 
-const args = process.argv.slice(2);
-const cmd = args[0] ?? 'help';
-
-if (cmd === 'ship') {
-  const note = createEmptyShipNote();
-  console.log(`ReleaseQueue ship note (core ${CORE_VERSION})`);
-  console.log('summary: (not yet generated)');
-  console.log('next action: (not yet generated)');
-} else if (cmd === '--version' || cmd === '-v') {
-  console.log(CORE_VERSION);
-} else {
-  console.log('Usage: release-queue <ship|--version>');
-  process.exitCode = cmd === 'help' ? 0 : 1;
+interface ShipOptions {
+  repo: string;
+  range: string;
+  tests?: string;
+  screenshotsBefore?: string;
+  screenshotsAfter?: string;
+  outDir: string;
+  noWrite: boolean;
 }
+
+function parseArgs(argv: string[]): { cmd: string; opts: ShipOptions } {
+  const opts: ShipOptions = {
+    repo: process.cwd(),
+    range: 'HEAD~10..HEAD',
+    outDir: process.cwd(),
+    noWrite: false,
+  };
+  let cmd = 'help';
+  const rest = [...argv];
+  if (rest.length > 0 && !rest[0].startsWith('-')) cmd = rest.shift()!;
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i];
+    const next = () => rest[++i];
+    if (a === '--repo') opts.repo = resolve(next()!);
+    else if (a === '--range') opts.range = next()!;
+    else if (a === '--tests') opts.tests = next()!;
+    else if (a === '--screenshots-before') opts.screenshotsBefore = next()!;
+    else if (a === '--screenshots-after') opts.screenshotsAfter = next()!;
+    else if (a === '--out-dir') opts.outDir = resolve(next()!);
+    else if (a === '--no-write') opts.noWrite = true;
+    else if (a === '--help' || a === '-h') cmd = 'help';
+    else throw new Error(`Unknown option: ${a}`);
+  }
+  return { cmd, opts };
+}
+
+function printNote(note: GeneratedShipNote): void {
+  console.log('# Ship Note');
+  console.log(`Risk score: ${note.riskScore}/100`);
+  console.log(`Summary: ${note.summary}`);
+  console.log('');
+  console.log('## Changes');
+  for (const g of note.impactGroups) {
+    console.log(`### ${g.label}`);
+    for (const c of g.commits) console.log(`- [${c.conventional.type}] ${c.conventional.subject}${c.prNumber ? ` (#${c.prNumber})` : ''}`);
+  }
+  if (note.impactGroups.length === 0) console.log('(no commits)');
+  console.log('');
+  console.log('## Risks');
+  if (note.riskItems.length === 0) console.log('- none');
+  for (const i of note.riskItems) console.log(`- [${i.severity}] ${i.message}`);
+  console.log('');
+  console.log('## Rollback');
+  console.log(note.rollback);
+  console.log('');
+  console.log('## Next ship action');
+  console.log(note.nextAction);
+}
+
+async function runShip(opts: ShipOptions): Promise<void> {
+  const [commits, previousTag, branch] = await Promise.all([
+    listCommits(opts.repo, opts.range),
+    getPreviousTag(opts.repo),
+    getCurrentBranch(opts.repo).catch(() => 'unknown'),
+  ]);
+
+  let testResults = null;
+  if (opts.tests) {
+    const raw = await readFile(opts.tests, 'utf8');
+    testResults = parseTestResults(raw);
+  }
+
+  let screenshotDiff = null;
+  if (opts.screenshotsBefore || opts.screenshotsAfter) {
+    screenshotDiff = await diffScreenshotDirs(
+      opts.screenshotsBefore ?? join(opts.repo, 'screenshots', 'before'),
+      opts.screenshotsAfter ?? join(opts.repo, 'screenshots', 'after'),
+    );
+  }
+
+  const note = generateShipNote({
+    commits,
+    testResults,
+    screenshotDiff,
+    previousTag,
+    branch,
+    range: opts.range,
+  });
+
+  printNote(note);
+
+  if (!opts.noWrite) {
+    await mkdir(opts.outDir, { recursive: true });
+    const mdPath = join(opts.outDir, 'ship-note.md');
+    const htmlPath = join(opts.outDir, 'ship-note.html');
+    await writeFile(mdPath, renderShipNoteMarkdown(note));
+    await writeFile(htmlPath, renderShipNoteHtml(note));
+    console.log(`\nWrote ${mdPath}`);
+    console.log(`Wrote ${htmlPath}`);
+  }
+}
+
+async function main(): Promise<void> {
+  const { cmd, opts } = parseArgs(process.argv.slice(2));
+  if (cmd === 'ship') {
+    await runShip(opts);
+  } else if (cmd === '--version' || cmd === '-v') {
+    console.log(CORE_VERSION);
+  } else if (cmd === 'help') {
+    console.log(`Usage: release-queue <ship|--version>
+
+release-queue ship [options]
+  --repo <path>              Repository path (default: cwd)
+  --range <range>            Git range (default: HEAD~10..HEAD)
+  --tests <file>             Test results file (JSON or JUnit XML)
+  --screenshots-before <dir> Before screenshots dir
+  --screenshots-after <dir>  After screenshots dir
+  --out-dir <dir>            Output dir for ship-note.md/html (default: cwd)
+  --no-write                 Print only, do not write files`);
+  } else {
+    console.error(`Unknown command: ${cmd}`);
+    process.exitCode = 1;
+  }
+}
+
+main().catch((err) => {
+  console.error(`release-queue: ${err instanceof Error ? err.message : String(err)}`);
+  process.exitCode = 1;
+});
