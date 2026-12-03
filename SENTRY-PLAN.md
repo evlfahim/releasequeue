@@ -37,4 +37,4 @@ VS Code plugin: keep core logic in a framework-agnostic TypeScript package (pack
 - [x] 8. Add export commands: markdown and HTML one-page export
 - [x] 9. Add tests for core (git parsing, risk scoring, note generation) and wire `npm test`
 - [x] 10. Add VS Code extension skeleton: activate, import core, render ship note in webview
-- [ ] 11. Write README: how to run CLI and web UI, how to build the VS Code plugin, and how the core stays plugin-agnostic
+- [x] 11. Write README: how to run CLI and web UI, how to build the VS Code plugin, and how the core stays plugin-agnostic
