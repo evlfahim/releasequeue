@@ -68,7 +68,13 @@ The UI shows the one-page ship note (risk badges, changes, rollback, next action
 
 ## VS Code extension
 
-Build with `npm run build --workspace releasequeue-vscode`. The extension activates on the `releasequeue.showShipNote` command and renders the ship note in a webview panel. It imports `@releasequeue/core` only — no VS Code imports in core.
+Build with `npm run build --workspace releasequeue-vscode`. The extension activates on the `releasequeue.showShipNote` command (Command Palette → "ReleaseQueue: Show Ship Note") and renders the ship note in a webview panel. It imports `@releasequeue/core` only — no VS Code imports in core.
+
+Configuration (`releasequeue.*`):
+- `releasequeue.range` — git range to include (default `HEAD~10..HEAD`)
+- `releasequeue.testsPath` — optional path to a test-results file (JSON or JUnit XML)
+
+The webview shows the rendered note (summary, risk score, changes, risks, rollback, next action) with a Refresh button that re-runs the generator against the current workspace folder.
 
 ## Core stays plugin-agnostic
 

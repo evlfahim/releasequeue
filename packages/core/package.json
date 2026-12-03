@@ -8,15 +8,18 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
     },
     "./screenshots": {
       "types": "./dist/screenshots.d.ts",
-      "import": "./dist/screenshots.js"
+      "import": "./dist/screenshots.js",
+      "require": "./dist/screenshots.js"
     },
     "./git": {
       "types": "./dist/git.d.ts",
-      "import": "./dist/git.js"
+      "import": "./dist/git.js",
+      "require": "./dist/git.js"
     }
   },
   "files": [

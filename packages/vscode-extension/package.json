@@ -7,13 +7,35 @@
   "engines": {
     "vscode": "^1.90.0"
   },
-  "categories": ["Other"],
-  "activationEvents": ["onCommand:releasequeue.showShipNote"],
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:releasequeue.showShipNote"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
-      { "command": "releasequeue.showShipNote", "title": "ReleaseQueue: Show Ship Note" }
-    ]
+      {
+        "command": "releasequeue.showShipNote",
+        "title": "ReleaseQueue: Show Ship Note"
+      }
+    ],
+    "configuration": {
+      "title": "ReleaseQueue",
+      "properties": {
+        "releasequeue.range": {
+          "type": "string",
+          "default": "HEAD~10..HEAD",
+          "description": "Git range to include in the ship note"
+        },
+        "releasequeue.testsPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to a test results file (JSON or JUnit XML)"
+        }
+      }
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
